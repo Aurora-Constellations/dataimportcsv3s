@@ -10,7 +10,7 @@ Add the public Maven repository and pin a published version in `build.sbt`:
 resolvers += "Aurora SJS Models" at
   "https://raw.githubusercontent.com/Aurora-Constellations/dataimportcsv3s/aurora-sjs-maven"
 
-libraryDependencies += "com.aurora.sjs" %%% "aurora-sjs-models" % "0.1.0-dev.<commit-sha>"
+libraryDependencies += "com.aurora.sjs" %%% "dataimportcsv3s" % "0.1.0-dev.<commit-sha>"
 ```
 
 Use `%%` for the JVM build. The published version uses the full commit SHA of an Aurora SJS Models source commit. The package can be downloaded anonymously.

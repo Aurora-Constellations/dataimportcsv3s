@@ -21,7 +21,7 @@ lazy val auroraSjsModels = crossProject(JSPlatform, JVMPlatform)
   .in(file("."))
   .settings(
     name := "Aurora SJS Models",
-    moduleName := "aurora-sjs-models",
+    moduleName := "dataimportcsv3s",
     scalacOptions ++= Seq("-Yretain-trees", "-Xmax-inlines", "50"),
     libraryDependencies ++= Dependencies.zioJson.value,
     libraryDependencies ++= Dependencies.scalatest.value,

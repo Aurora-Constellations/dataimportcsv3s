@@ -37,7 +37,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$AURORA_SJS_MAVEN_DIR"
           sbt -batch test publish
-          for artifact in aurora-sjs-models_3 aurora-sjs-models_sjs1_3; do
+          for artifact in dataimportcsv3s_3 dataimportcsv3s_sjs1_3; do
             package="$AURORA_SJS_MAVEN_DIR/com/aurora/sjs/$artifact/$AURORA_SJS_VERSION/$artifact-$AURORA_SJS_VERSION"
             test -s "$package.jar"
             test -s "$package.pom"
@@ -73,7 +73,7 @@ jobs:
           branch=aurora-sjs-maven
           ref="refs/heads/$branch"
           maven_root=com/aurora/sjs
-          artifacts=(aurora-sjs-models_3 aurora-sjs-models_sjs1_3)
+          artifacts=(dataimportcsv3s_3 dataimportcsv3s_sjs1_3)
           input="$RUNNER_TEMP/aurora-sjs-publish/$maven_root"
 
           for artifact in "${artifacts[@]}"; do
