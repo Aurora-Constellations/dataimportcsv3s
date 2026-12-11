@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<project xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.aurora.sjs</groupId>
+    <artifactId>dataimportcsv3s_sjs1_3</artifactId>
+    <packaging>jar</packaging>
+    <description>Aurora SJS Models</description>
+    <url>https://github.com/Aurora-Constellations/dataimportcsv3s</url>
+    <version>0.1.0-dev.4cc779f2b96e18946cd4a39defa7995dcc0f4d6f</version>
+    <name>Aurora SJS Models</name>
+    <organization>
+        <name>com.aurora.sjs</name>
+        <url>https://github.com/Aurora-Constellations/dataimportcsv3s</url>
+    </organization>
+    <dependencies>
+        <dependency>
+            <groupId>org.scala-lang</groupId>
+            <artifactId>scala3-library_sjs1_3</artifactId>
+            <version>3.5.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.scala-js</groupId>
+            <artifactId>scalajs-library_2.13</artifactId>
+            <version>1.16.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.scala-js</groupId>
+            <artifactId>scalajs-test-bridge_2.13</artifactId>
+            <version>1.16.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev.zio</groupId>
+            <artifactId>zio-json_sjs1_3</artifactId>
+            <version>0.7.3</version>
+        </dependency>
+        <dependency>
+            <groupId>org.scalactic</groupId>
+            <artifactId>scalactic_sjs1_3</artifactId>
+            <version>3.2.15</version>
+        </dependency>
+        <dependency>
+            <groupId>org.scalatest</groupId>
+            <artifactId>scalatest_sjs1_3</artifactId>
+            <version>3.2.15</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.cquiroz</groupId>
+            <artifactId>scala-java-time_sjs1_3</artifactId>
+            <version>2.5.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.raquo</groupId>
+            <artifactId>laminar_sjs1_3</artifactId>
+            <version>17.0.0</version>
+        </dependency>
+    </dependencies>
+    <repositories>
+        <repository>
+            <id>Artima Maven Repository</id>
+            <name>Artima Maven Repository</name>
+            <url>https://repo.artima.com/releases/</url>
+            <layout>default</layout>
+        </repository>
+    </repositories>
+</project>
