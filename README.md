@@ -18,7 +18,3 @@ Use `%%` for the JVM build. The published version uses the full commit SHA of an
 ## Build and publish
 
 Run `sbt test` with JDK 17 and Node.js installed. GitHub Actions tests each push to `aurora-sjs-main` and publishes both platform builds to `aurora-sjs-maven`.
-
-## Source provenance
-
-The initial source snapshot came from [the upstream library at commit `86c8485`](https://github.com/yash-a-18/dataimportcsv3s/commit/86c8485da449cef2f55bb31f6d50fdebf46839e8).
