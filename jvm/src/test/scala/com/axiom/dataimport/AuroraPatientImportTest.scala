@@ -58,8 +58,9 @@ class AuroraPatientImportTest extends AnyWordSpec with Matchers:
       encode(decoded.head) shouldBe encoded
     }
 
-    "reject a malformed admission" in {
-      val malformed = "not-a-number"
+    "reject an admission with a non-numeric ID" in {
+      val encoded = encode(exampleAdmission)
+      val malformed = "not-a-number" + encoded.drop(encoded.indexOf(';'))
 
       admcodec.decodeADMtoRow(Iterator(malformed)).next().isLeft shouldBe true
       admcodec.decodeADM(Iterator(malformed)).toList shouldBe empty
