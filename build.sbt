@@ -3,7 +3,7 @@ import org.scalajs.linker.interface.ModuleKind
 ThisBuild / organization := "com.aurora.sjs"
 ThisBuild / scalaVersion := DependencyVersions.scalaVersion
 ThisBuild / version := sys.env.getOrElse("AURORA_SJS_VERSION", "0.1.0-dev")
-ThisBuild / homepage := Some(url("https://github.com/Aurora-Constellations/aurora-sjs-models"))
+ThisBuild / homepage := Some(url("https://github.com/Aurora-Constellations/dataimportcsv3s"))
 ThisBuild / publishMavenStyle := true
 ThisBuild / publishTo := sys.env.get("AURORA_SJS_MAVEN_DIR").map { directory =>
   Resolver.file("Aurora SJS Maven", file(directory).getCanonicalFile)(Resolver.mavenStylePatterns)

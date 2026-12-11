@@ -1,4 +1,4 @@
-# Aurora SJS Models
+# dataimportcsv3s
 
 Shared Scala data models and supporting code for Aurora, built for Scala.js and the JVM.
 
@@ -8,7 +8,7 @@ Add the public Maven repository and pin a published version in `build.sbt`:
 
 ```scala
 resolvers += "Aurora SJS Models" at
-  "https://raw.githubusercontent.com/Aurora-Constellations/aurora-sjs-models/aurora-sjs-maven"
+  "https://raw.githubusercontent.com/Aurora-Constellations/dataimportcsv3s/aurora-sjs-maven"
 
 libraryDependencies += "com.aurora.sjs" %%% "aurora-sjs-models" % "0.1.0-dev.<commit-sha>"
 ```
