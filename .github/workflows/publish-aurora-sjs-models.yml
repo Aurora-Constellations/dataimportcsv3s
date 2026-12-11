@@ -1,0 +1,139 @@
+name: Publish Aurora SJS Models
+
+on:
+  push:
+    branches: [aurora-sjs-main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AURORA_SJS_VERSION: 0.1.0-dev.${{ github.sha }}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/aurora-sjs-main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Download Aurora SJS Models source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Set up Java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: sbt
+      - name: Set up sbt
+        uses: sbt/setup-sbt@20cf087132cf939c160f0e53f87ba33634003e3e # v1
+      - name: Test and package Aurora SJS Models
+        shell: bash
+        env:
+          AURORA_SJS_MAVEN_DIR: ${{ runner.temp }}/aurora-sjs-build
+        run: |
+          set -euo pipefail
+          mkdir -p "$AURORA_SJS_MAVEN_DIR"
+          sbt -batch test publish
+          for artifact in aurora-sjs-models_3 aurora-sjs-models_sjs1_3; do
+            package="$AURORA_SJS_MAVEN_DIR/com/aurora/sjs/$artifact/$AURORA_SJS_VERSION/$artifact-$AURORA_SJS_VERSION"
+            test -s "$package.jar"
+            test -s "$package.pom"
+          done
+      - name: Save Aurora SJS Maven files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: aurora-sjs-models-maven
+          path: ${{ runner.temp }}/aurora-sjs-build/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download tested Aurora SJS Maven files
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: aurora-sjs-models-maven
+          path: ${{ runner.temp }}/aurora-sjs-publish
+      - name: Publish this version to the public Maven branch
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          branch=aurora-sjs-maven
+          ref="refs/heads/$branch"
+          maven_root=com/aurora/sjs
+          artifacts=(aurora-sjs-models_3 aurora-sjs-models_sjs1_3)
+          input="$RUNNER_TEMP/aurora-sjs-publish/$maven_root"
+
+          for artifact in "${artifacts[@]}"; do
+            directory="$input/$artifact/$AURORA_SJS_VERSION"
+            package="$directory/$artifact-$AURORA_SJS_VERSION"
+            test -s "$package.jar"
+            test -s "$package.pom"
+            test -z "$(find "$directory" -mindepth 1 -maxdepth 1 ! -type f -print -quit)"
+          done
+
+          for attempt in {1..6}; do
+            repo=$(mktemp -d "$RUNNER_TEMP/aurora-sjs-maven.XXXXXX")
+            git init --quiet --initial-branch="$branch" "$repo"
+            cd "$repo"
+            git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git config credential.https://github.com.helper ''
+            git config --add credential.https://github.com.helper '!f() { if [ "$1" = get ]; then printf "%s\n" username=x-access-token "password=$GITHUB_TOKEN"; fi; }; f'
+
+            if git ls-remote --exit-code --heads origin "$ref" >/dev/null; then
+              git fetch --quiet --no-tags --depth=1 origin "$ref"
+              git reset --hard FETCH_HEAD
+            else
+              result=$?
+              if [[ "$result" -ne 2 ]]; then
+                exit "$result"
+              fi
+            fi
+
+            published=0
+            for artifact in "${artifacts[@]}"; do
+              if [[ -e "$maven_root/$artifact/$AURORA_SJS_VERSION" ]]; then
+                ((published += 1))
+              fi
+            done
+
+            if [[ "$published" -eq "${#artifacts[@]}" ]]; then
+              printf 'Aurora SJS Models version %s was already published.\n' "$AURORA_SJS_VERSION"
+              exit 0
+            fi
+            if [[ "$published" -ne 0 ]]; then
+              printf 'Publication for %s is incomplete. Existing version paths were preserved.\n' "$AURORA_SJS_VERSION" >&2
+              exit 1
+            fi
+
+            for artifact in "${artifacts[@]}"; do
+              destination="$maven_root/$artifact"
+              mkdir -p "$destination"
+              cp -R "$input/$artifact/$AURORA_SJS_VERSION" "$destination/"
+              git add -- "$destination/$AURORA_SJS_VERSION"
+            done
+            git commit --quiet -m "Publish Aurora SJS Models $AURORA_SJS_VERSION"
+            if git push origin "HEAD:$ref"; then
+              printf 'Published Aurora SJS Models %s.\n' "$AURORA_SJS_VERSION"
+              exit 0
+            fi
+
+            sleep "$((attempt * 2))"
+          done
+
+          printf 'Unable to update the Aurora SJS Maven branch after six attempts.\n' >&2
+          exit 1
