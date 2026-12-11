@@ -1,0 +1,45 @@
+name: Publish Aurora SJS Models to GitHub Packages
+
+on:
+  workflow_run:
+    workflows: [Publish Aurora SJS Models]
+    branches: [aurora-sjs-main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  publish-github-packages:
+    if: >-
+      ${{
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'aurora-sjs-main' &&
+        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: aurora-sjs-models-registry-${{ github.event.workflow_run.head_sha }}
+      cancel-in-progress: false
+    steps:
+      - name: Download Aurora SJS publishing script
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Set up Java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          overwrite-settings: false
+      - name: Publish the verified Maven files to GitHub Packages
+        shell: bash
+        env:
+          AURORA_SJS_VERSION: 0.1.0-dev.${{ github.event.workflow_run.head_sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish-aurora-sjs-github-packages.sh
